@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#030b09">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="拆开一封系着绿丝带的信：三条绿色丝带盘旋而上，丝带散尽后，原来的树再出现，灯带与星星依次亮起。">
+<meta name="description" content="一棵会发光的圣诞树。三条绿色丝带盘旋后，原来的树再出现；点一下树顶的星星，会落下一张信纸。">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="O Tannenbaum · 圣诞树">
-<meta property="og:description" content="有一封短信，轻触拆开。三条绿色丝带盘旋后，原来的树再出现。">
+<meta property="og:description" content="点一下树顶的星星，打开一封短信。圣诞快乐。">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23030b09'/%3E%3Ctext x='32' y='46' font-family='monospace' font-size='44' fill='%23d8b56d' text-anchor='middle'%3E*%3C/text%3E%3C/svg%3E">
@@ -107,307 +107,6 @@
   }
 
   .grain svg { width: 100%; height: 100%; display: block; }
-
-  /* Sealed envelope: the only gate before the animation starts. */
-  .seal-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 6;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: clamp(20px, 5vw, 58px);
-    pointer-events: none;
-    background: radial-gradient(ellipse 38% 48% at 50% 56%, rgba(3, 14, 10, 0.32) 0%, rgba(3, 12, 9, 0.08) 48%, transparent 72%);
-  }
-
-  body.sealed .seal-layer { display: flex; }
-
-  .seal-layer.is-gone {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.48s ease;
-  }
-
-  .seal {
-    position: relative;
-    pointer-events: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: clamp(18px, 2.8vh, 28px);
-    padding: 10px;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font-family: var(--mono);
-    text-align: center;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .seal:focus-visible {
-    outline: 1px solid rgba(216, 181, 109, 0.7);
-    outline-offset: 12px;
-    border-radius: 4px;
-  }
-
-  .seal-halo {
-    position: absolute;
-    left: 50%;
-    top: 38%;
-    width: min(430px, 72vw);
-    height: min(270px, 46vw);
-    transform: translate(-50%, -50%);
-    background: radial-gradient(ellipse, rgba(64, 200, 132, 0.16), transparent 68%);
-    filter: blur(10px);
-    animation: seal-halo 5.2s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  .envelope {
-    position: relative;
-    display: block;
-    width: clamp(220px, 26vw, 310px);
-    aspect-ratio: 1.55;
-    border: 1px solid rgba(198, 182, 137, 0.28);
-    border-radius: 3px;
-    background: linear-gradient(150deg, #1b382a, #0c1e16 72%);
-    box-shadow: 0 26px 80px rgba(0, 0, 0, 0.55), 0 0 48px rgba(63, 201, 137, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    transform: rotate(-1.4deg);
-    animation: seal-breathe 4.8s ease-in-out infinite;
-    perspective: 800px;
-    transform-style: preserve-3d;
-  }
-
-  .envelope::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: inherit;
-    background:
-      linear-gradient(31deg, transparent 49.2%, rgba(200, 222, 202, 0.15) 50%, transparent 50.8%),
-      linear-gradient(-31deg, transparent 49.2%, rgba(200, 222, 202, 0.11) 50%, transparent 50.8%);
-    pointer-events: none;
-  }
-
-  .envelope::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 7;
-    border-radius: inherit;
-    background: linear-gradient(128deg, transparent 48%, rgba(255, 255, 255, 0.05) 50%, transparent 52%);
-    pointer-events: none;
-  }
-
-  .env-letter {
-    position: absolute;
-    left: 6%;
-    bottom: 8%;
-    width: 88%;
-    height: 84%;
-    z-index: 2;
-    border-radius: 1px;
-    background: linear-gradient(180deg, #d9d2bd, #bdb59f);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
-    opacity: 0.12;
-    transform: translateY(8px);
-    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease;
-  }
-
-  .env-letter::before {
-    content: "";
-    position: absolute;
-    inset: 18% 14%;
-    background: repeating-linear-gradient(180deg, rgba(44, 52, 40, 0.22) 0 1px, transparent 1px 13px);
-    opacity: 0.55;
-  }
-
-  .env-flap {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 55%;
-    z-index: 3;
-    border-radius: 3px 3px 0 0;
-    background: linear-gradient(160deg, #234a37, #10261c);
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
-    box-shadow: 0 1px 0 rgba(208, 228, 210, 0.12);
-    transform-origin: top center;
-    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s ease;
-    backface-visibility: hidden;
-  }
-
-  .env-ribbon-v,
-  .env-ribbon-h {
-    position: absolute;
-    background: linear-gradient(90deg, #174d33, #4fd18e 48%, #1b6342);
-    box-shadow: 0 0 18px rgba(63, 201, 137, 0.18);
-    transition: transform 0.5s ease, opacity 0.45s ease;
-  }
-
-  .env-ribbon-v {
-    left: 50%;
-    top: -7px;
-    bottom: -7px;
-    width: 14px;
-    z-index: 5;
-    border-radius: 1px;
-    transform: translateX(-50%);
-  }
-
-  .env-ribbon-h {
-    left: -7px;
-    right: -7px;
-    top: 50%;
-    height: 14px;
-    z-index: 4;
-    border-radius: 1px;
-    transform: translateY(-50%);
-  }
-
-  .env-bow {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: 6;
-    width: 68px;
-    height: 56px;
-    transform: translate(-50%, -50%);
-    transition: transform 0.45s ease, opacity 0.4s ease;
-  }
-
-  .env-bow i,
-  .env-bow b { position: absolute; display: block; }
-
-  .bow-loop {
-    top: 5px;
-    width: 30px;
-    height: 23px;
-    border: 2px solid #46ca87;
-    border-radius: 50%;
-    opacity: 0.9;
-  }
-
-  .bow-loop.l { left: 1px; transform: rotate(25deg); }
-  .bow-loop.r { right: 1px; transform: rotate(-25deg); }
-
-  .bow-tail {
-    top: 28px;
-    width: 2px;
-    height: 23px;
-    background: #46ca87;
-    opacity: 0.75;
-    transform-origin: top center;
-  }
-
-  .bow-tail.tl { left: 22px; transform: rotate(24deg); }
-  .bow-tail.tr { right: 22px; transform: rotate(-24deg); }
-
-  .env-bow b {
-    left: 50%;
-    top: 50%;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #8df4b7;
-    box-shadow: 0 0 14px rgba(89, 230, 154, 0.7), inset 0 0 0 2px rgba(9, 44, 27, 0.65);
-    transform: translate(-50%, -50%);
-  }
-
-  .seal-kicker {
-    color: rgba(188, 207, 190, 0.66);
-    font-size: 11px;
-    letter-spacing: 0.22em;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-  }
-
-  .seal-prompt {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    color: #ede6d4;
-    font-family: var(--cn-serif);
-    font-size: clamp(17px, 1.6vw, 21px);
-    letter-spacing: 0.18em;
-    transition: color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
-  }
-
-  .seal-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--gold);
-    box-shadow: 0 0 10px rgba(216, 181, 109, 0.8);
-    animation: seal-dot 2.4s ease-in-out infinite;
-  }
-
-  .seal:hover .envelope { border-color: rgba(216, 181, 109, 0.46); }
-  .seal:hover .seal-prompt { color: var(--gold); }
-
-  .seal.is-opening .envelope {
-    animation: none;
-    transform: translateY(-6px) scale(0.985) rotate(-1.4deg);
-  }
-
-  .seal.is-opening .env-flap {
-    transform: rotateX(178deg);
-    opacity: 0.85;
-  }
-
-  .seal.is-opening .env-letter {
-    opacity: 1;
-    transform: translateY(-38px);
-  }
-
-  .seal.is-opening .env-ribbon-v {
-    opacity: 0;
-    transform: translateX(-50%) translateY(20px) rotate(9deg);
-  }
-
-  .seal.is-opening .env-ribbon-h {
-    opacity: 0;
-    transform: translateY(-50%) translateX(18px) rotate(-6deg);
-  }
-
-  .seal.is-opening .env-bow {
-    opacity: 0;
-    transform: translate(-50%, 14px) scale(0.65);
-  }
-
-  .seal.is-opening .seal-kicker,
-  .seal.is-opening .seal-prompt {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  .seal.is-opening .seal-halo {
-    opacity: 0;
-    transition: opacity 0.4s ease;
-  }
-
-  body.sealed .footer,
-  body.sealed .intro-status {
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-
-  @keyframes seal-breathe {
-    0%, 100% { transform: translateY(0) rotate(-1.4deg) scale(1); }
-    50% { transform: translateY(-7px) rotate(-1.1deg) scale(1.012); }
-  }
-
-  @keyframes seal-halo {
-    0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.94); }
-    50% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.04); }
-  }
-
-  @keyframes seal-dot {
-    0%, 100% { opacity: 0.35; transform: scale(0.8); }
-    50% { opacity: 1; transform: scale(1.12); }
-  }
 
   .hud {
     position: fixed;
@@ -774,6 +473,209 @@
     50% { opacity: 1; transform: scale(1.08); }
   }
 
+  .star-hotspot {
+    position: fixed;
+    z-index: 6;
+    width: 150px;
+    height: 160px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .star-hotspot[hidden] { display: none; }
+
+  .star-hotspot::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 42px;
+    width: 76px;
+    height: 76px;
+    border: 1px solid rgba(240, 214, 147, 0.46);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 36px rgba(230, 196, 111, 0.22), inset 0 0 22px rgba(230, 196, 111, 0.06);
+    animation: star-ring 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .star-hint {
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    transform: translateX(-50%);
+    padding: 6px 9px;
+    border-radius: 2px;
+    background: rgba(2, 8, 6, 0.5);
+    color: rgba(242, 246, 229, 0.88);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    white-space: nowrap;
+    text-shadow: 0 1px 14px rgba(2, 8, 7, 0.95);
+    transition: color 0.3s ease;
+    pointer-events: none;
+  }
+
+  .star-hint::before {
+    content: "✦";
+    margin-right: 7px;
+    color: var(--gold);
+    font-size: 9px;
+    text-shadow: 0 0 10px rgba(216, 181, 109, 0.8);
+  }
+
+  .star-hotspot:hover .star-hint { color: var(--gold); }
+  .star-hotspot:hover::before { border-color: rgba(240, 214, 147, 0.55); }
+
+  .star-hotspot:focus-visible {
+    outline: 1px solid var(--gold);
+    outline-offset: 8px;
+    border-radius: 50%;
+  }
+
+  .letter-layer[hidden] { display: none; }
+
+  .letter-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(18px, 4vw, 40px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+
+  .letter-layer.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .letter-backdrop {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(2, 8, 6, 0.72);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    cursor: pointer;
+  }
+
+  .letter {
+    position: relative;
+    z-index: 1;
+    width: min(560px, 88vw);
+    max-height: 84vh;
+    overflow: auto;
+    padding: clamp(28px, 4.2vw, 48px);
+    border-radius: 2px;
+    background: linear-gradient(145deg, #e8dfc9, #d4c9af);
+    color: #20362a;
+    box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55);
+    transform: translateY(16px) scale(0.97);
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    scrollbar-width: thin;
+  }
+
+  .letter-layer.is-open .letter { transform: none; }
+
+  .letter::before {
+    content: "";
+    position: absolute;
+    inset: 16px;
+    background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(71, 87, 65, 0.13) 31px 32px);
+    opacity: 0.65;
+    pointer-events: none;
+  }
+
+  .letter > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .letter-star {
+    display: block;
+    color: #b28b3c;
+    font-size: 22px;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .letter-kicker {
+    margin: 12px 0 0;
+    color: rgba(54, 73, 52, 0.55);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    text-align: center;
+  }
+
+  .letter h2 {
+    margin: 10px 0 28px;
+    font-family: var(--cn-serif);
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  .letter-body p {
+    margin: 0 0 10px;
+    font-family: var(--cn-serif);
+    font-size: clamp(15px, 1.6vw, 18px);
+    line-height: 2.1;
+    letter-spacing: 0.06em;
+  }
+
+  .letter-body .letter-question {
+    margin-top: 28px;
+    color: #2f5a43;
+  }
+
+  .letter-sign {
+    margin: 30px 0 0;
+    font-family: var(--cn-serif);
+    font-size: 15px;
+    line-height: 1.8;
+    text-align: right;
+    letter-spacing: 0.06em;
+  }
+
+  .letter-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 2;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    background: transparent;
+    color: rgba(49, 67, 50, 0.6);
+    font-family: var(--mono);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .letter-close:hover { color: #20362a; }
+  .letter-close:focus-visible { outline: 1px solid #a9873e; outline-offset: 2px; }
+
+  @keyframes star-ring {
+    0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(0.94); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+  }
+
   @media (max-width: 900px) {
     .masthead {
       top: max(22px, env(safe-area-inset-top));
@@ -825,11 +727,13 @@
     body.intro-active .hints { display: none; }
     .actions { gap: 10px; }
 
-    .seal-layer { padding: 18px; }
-    .seal { gap: 16px; }
-    .envelope { width: min(68vw, 250px); }
-    .seal-kicker { font-size: 9px; }
-    .seal-prompt { font-size: 16px; }
+    .star-hotspot { width: 144px; height: 158px; }
+    .star-hint { top: 2px; font-size: 10px; }
+    .letter { width: 88vw; padding: 28px 24px 26px; }
+    .letter h2 { margin-bottom: 22px; }
+    .letter-body p { font-size: 15px; line-height: 2; }
+    .letter-question { margin-top: 22px !important; }
+    .letter-sign { margin-top: 24px; font-size: 14px; }
   }
 
   @media (max-height: 540px) {
@@ -838,10 +742,6 @@
     .masthead h1 { font-size: 36px; margin-top: 11px; }
     .footer { bottom: 14px; }
 
-    .seal-layer { padding: 10px; }
-    .seal { gap: 10px; }
-    .envelope { width: 170px; }
-    .seal-kicker { display: none; }
   }
 
   @media (min-width: 1600px) {
@@ -880,27 +780,6 @@
   </svg>
 </div>
 
-<div class="seal-layer" id="sealLayer">
-  <button class="seal" id="sealButton" type="button" aria-label="拆开这封信">
-    <span class="seal-halo" aria-hidden="true"></span>
-    <span class="envelope" aria-hidden="true">
-      <span class="env-letter"></span>
-      <span class="env-flap"></span>
-      <span class="env-ribbon-v"></span>
-      <span class="env-ribbon-h"></span>
-      <span class="env-bow">
-        <i class="bow-loop l"></i>
-        <i class="bow-loop r"></i>
-        <i class="bow-tail tl"></i>
-        <i class="bow-tail tr"></i>
-        <b></b>
-      </span>
-    </span>
-    <span class="seal-kicker">给你留了一封信</span>
-    <span class="seal-prompt"><span class="seal-dot"></span>轻触拆开</span>
-  </button>
-</div>
-
 <header class="hud masthead">
   <h1><span class="o">O</span> Tannenbaum</h1>
   <p class="dek">以字符与冬夜的光，堆起一棵树。</p>
@@ -929,6 +808,27 @@
     </button>
   </div>
 </footer>
+
+<button class="star-hotspot" id="starButton" type="button" aria-label="打开信纸" hidden>
+  <span class="star-hint">轻触星星</span>
+</button>
+
+<div class="letter-layer" id="letterLayer" hidden>
+  <button class="letter-backdrop" id="letterBackdrop" type="button" aria-label="合上信纸"></button>
+  <article class="letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+    <button class="letter-close" id="letterClose" type="button" aria-label="合上信纸">×</button>
+    <span class="letter-star" aria-hidden="true">✦</span>
+    <p class="letter-kicker">MERRY CHRISTMAS</p>
+    <h2 id="letterTitle">见字如面</h2>
+    <div class="letter-body">
+      <p>愿你这个冬天，</p>
+      <p>有热饮，有好梦，</p>
+      <p>也有一些值得期待的小事。</p>
+      <p class="letter-question">如果愿意，回我一句你今年最开心的事。</p>
+    </div>
+    <p class="letter-sign">圣诞快乐。<br>—— 我</p>
+  </article>
+</div>
 
 <noscript><div class="noscript">这棵圣诞树需要 JavaScript 才能点亮。<br>请启用 JavaScript 后重新打开。</div></noscript>
 
@@ -1054,14 +954,17 @@
   INTRO.leafEnd = INTRO.leafStart + INTRO.bandDelay * 2 + INTRO.bandDuration;
 
 
-  const sealed = !reduceMotion && !state.paused && !params.has("skipIntro");
-
   const intro = {
-    active: false,
-    done: !sealed,
-    time: sealed ? 0 : INTRO.total,
+    active: !reduceMotion && !state.paused && !params.has("skipIntro"),
+    done: true,
+    time: INTRO.total,
     phase: -1
   };
+
+  if (intro.active) {
+    intro.done = false;
+    intro.time = 0;
+  }
 
   /* ------------------------------------------------------------------ *
    *  Palette & glyphs
@@ -2075,6 +1978,7 @@
     drawStar(t);
     drawGlowLayer();
     drawCells();
+    updateStarButton();
 
     document.body.classList.add("is-ready");
   }
@@ -2089,8 +1993,11 @@
   const replayButton = document.getElementById("replayIntro");
   const introStatus = document.getElementById("introStatus");
   const introSteps = Array.from(document.querySelectorAll(".intro-step"));
-  const sealLayer = document.getElementById("sealLayer");
-  const sealButton = document.getElementById("sealButton");
+  const starButton = document.getElementById("starButton");
+  const letterLayer = document.getElementById("letterLayer");
+  const letterBackdrop = document.getElementById("letterBackdrop");
+  const letterClose = document.getElementById("letterClose");
+  let letterOpen = false;
 
   function syncPauseUI() {
     const paused = state.paused;
@@ -2133,6 +2040,13 @@
     if (intro.active) return;
     if (state.paused) setPaused(false);
 
+    if (letterOpen) {
+      letterOpen = false;
+      letterLayer.classList.remove("is-open");
+      letterLayer.hidden = true;
+    }
+    starButton.hidden = true;
+
     intro.active = true;
     intro.done = false;
     intro.time = 0;
@@ -2151,27 +2065,51 @@
     render(state.time);
   }
 
-  let sealOpened = false;
+  function updateStarButton() {
+    const live = intro.done && !letterOpen;
+    if (!live) {
+      starButton.hidden = true;
+      return;
+    }
 
-  function openSeal() {
-    if (!sealed || sealOpened) return;
-    sealOpened = true;
-    sealButton.disabled = true;
-    sealButton.classList.add("is-opening");
+    const q = project(0, TREE.starY, 0);
+    if (!q) {
+      starButton.hidden = true;
+      return;
+    }
 
-    setTimeout(() => {
-      sealLayer.classList.add("is-gone");
-    }, 560);
-
-    setTimeout(() => {
-      sealLayer.style.display = "none";
-      sealLayer.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("sealed");
-      startIntro();
-    }, 1080);
+    starButton.hidden = false;
+    starButton.style.left = `${q.x}px`;
+    starButton.style.top = `${q.y}px`;
   }
 
-  sealButton.addEventListener("click", openSeal);
+  function openLetter() {
+    if (!intro.done || letterOpen) return;
+    letterOpen = true;
+    starButton.hidden = true;
+    letterLayer.hidden = false;
+    requestAnimationFrame(() => letterLayer.classList.add("is-open"));
+    letterClose.focus({ preventScroll: true });
+  }
+
+  function closeLetter(restoreFocus = true) {
+    if (!letterOpen) return;
+    letterOpen = false;
+    letterLayer.classList.remove("is-open");
+    letterClose.blur();
+    setTimeout(() => {
+      letterLayer.hidden = true;
+      if (intro.done) {
+        starButton.hidden = false;
+        if (restoreFocus) starButton.focus({ preventScroll: true });
+      }
+    }, 300);
+  }
+
+  starButton.addEventListener("click", openLetter);
+  letterClose.addEventListener("click", () => closeLetter(true));
+  letterBackdrop.addEventListener("click", () => closeLetter(true));
+
   pauseButton.addEventListener("click", () => setPaused(!state.paused));
   skipButton.addEventListener("click", finishIntro);
   replayButton.addEventListener("click", startIntro);
@@ -2305,6 +2243,13 @@
   });
 
   window.addEventListener("keydown", (e) => {
+    if (letterOpen) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeLetter(true);
+      }
+      return;
+    }
     if (e.target && e.target.closest && e.target.closest("button")) return;
     if (e.code === "Space") {
       e.preventDefault();
@@ -2366,7 +2311,6 @@
   createScene();
 
   document.body.classList.toggle("intro-active", intro.active);
-  document.body.classList.toggle("sealed", sealed);
   introStatus.setAttribute("aria-hidden", intro.active ? "false" : "true");
   if (intro.active) setIntroPhase(0);
 
