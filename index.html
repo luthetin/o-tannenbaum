@@ -945,6 +945,7 @@
   };
   TREE.top = TREE.bottom + TREE.height;
   TREE.starY = TREE.top + 0.46;
+  TREE.bough = TREE.bottom + 0.40;
 
   const view = {
     w: 0, h: 0, dpr: 1,
@@ -1377,6 +1378,17 @@
     };
   }
 
+  function trunkGap() {
+    const center = project(0, TREE.bough, 0);
+    const edge = project(0.34, TREE.bough, 0);
+    if (!center || !edge) return null;
+    return {
+      x: center.x,
+      y: center.y,
+      half: Math.abs(edge.x - center.x) + view.cellW
+    };
+  }
+
   function writeCell(col, row, glyph, colorIndex, depth) {
     if (col < 0 || col >= view.cols || row < 0 || row >= view.rows) return;
     const idx = row * view.cols + col;
@@ -1519,13 +1531,18 @@
     const reveal = intro.done ? 1 : smoothstep(INTRO.treeStart, INTRO.treeEnd, intro.time);
     if (reveal <= 0.001) return;
 
+    const gap = trunkGap();
+
     for (let i = 0; i < scene.leaves.length; i++) {
       const p = scene.leaves[i];
-      if (p.y < TREE.bottom - 0.075) continue;
+      if (p.y < TREE.bough) continue;
       const x = p.x * cosA - p.z * sinA;
       const z = p.x * sinA + p.z * cosA;
       const q = project(x, p.y, z);
       if (!q || q.x < -12 || q.x > view.w + 12 || q.y < -12 || q.y > view.h + 12) continue;
+
+      /* Keep a clear, slightly tapered gap for the trunk below the boughs. */
+      if (gap && q.y > gap.y && Math.abs(q.x - gap.x) < gap.half) continue;
 
       const nrx = p.nx * cosA - p.nz * sinA;
       const nrz = p.nx * sinA + p.nz * cosA;
@@ -1632,6 +1649,7 @@
 
     for (let i = 0; i < scene.trunk.length; i++) {
       const p = scene.trunk[i];
+      if (p.y < TREE.bough) continue;
       const x = p.x * cosA - p.z * sinA;
       const z = p.x * sinA + p.z * cosA;
       const q = project(x, p.y, z);
@@ -1646,55 +1664,51 @@
     }
   }
 
-  function drawTrunkFront() {
+  function drawTrunkGap() {
     const reveal = intro.done ? 1 : smoothstep(INTRO.treeStart, INTRO.treeEnd, intro.time);
     if (reveal <= 0.001) return;
 
-    const ground = TREE.bottom - 0.075;
-    const topWorld = TREE.bottom + 0.78;
-    const bottomPt = project(0, ground, 0);
+    const topWorld = TREE.bough;
+    const bottomWorld = TREE.bottom - 0.075;
     const topPt = project(0, topWorld, 0);
-    if (!bottomPt || !topPt) return;
+    const bottomPt = project(0, bottomWorld, 0);
+    if (!topPt || !bottomPt) return;
 
-    const topRow = Math.floor((topPt.y - view.cellH) / view.cellH);
-    const bottomRow = Math.floor((bottomPt.y + view.cellH) / view.cellH);
+    const topRow = Math.floor(topPt.y / view.cellH) + 1;
+    const bottomRow = Math.floor(bottomPt.y / view.cellH) + 1;
     const span = Math.max(1, bottomPt.y - topPt.y);
 
     for (let row = topRow; row <= bottomRow; row++) {
       const cy = row * view.cellH + view.cellH / 2;
       const t = clamp((cy - topPt.y) / span, 0, 1);
-      const worldY = topWorld - t * (topWorld - ground);
+      const worldY = topWorld - t * (topWorld - bottomWorld);
       const center = project(0, worldY, 0);
-      const edge = project(0.30, worldY, 0);
+      const edge = project(0.19, worldY, 0);
       if (!center || !edge) continue;
 
-      const taper = 0.68 + 0.32 * t;
+      const taper = 0.72 + 0.28 * t;
       const flare = 1 + 0.25 * smoothstep(0.84, 1, t);
       const half = Math.abs(edge.x - center.x) * taper * flare;
       if (half <= 0) continue;
 
       const leftCol = Math.floor((center.x - half) / view.cellW);
       const rightCol = Math.floor((center.x + half) / view.cellW);
-      const fade = smoothstep(0.04, 0.32, t);
 
       for (let col = leftCol; col <= rightCol; col++) {
         const px = col * view.cellW + view.cellW / 2;
         const u = clamp((px - center.x) / half, -1, 1);
         const noiseSeed = Math.sin(row * 12.9898 + col * 78.233) * 43758.5453;
         const noise = noiseSeed - Math.floor(noiseSeed);
-
-        /* The top dithers into the lowest branches instead of ending flat. */
-        if (t < 0.32 && noise > fade) continue;
-
         const cylinder = Math.max(0, 1 - Math.abs(u + 0.16) * 0.92);
-        const shade = clamp(0.20 + cylinder * 0.56 + (noise - 0.5) * 0.07 + 0.10 * (1 - t), 0, 1);
-        const glyph = shade > 0.56 ? "#" : (shade > 0.33 ? "|" : ":");
+        const shade = clamp(0.22 + cylinder * 0.56 + (noise - 0.5) * 0.07 + 0.10 * (1 - t), 0, 1);
+        const glyph = shade > 0.58 ? "#" : (shade > 0.34 ? "|" : ":");
         writeScreen(px, cy, glyph, paletteLevel("bark", shade * reveal), 0.001);
       }
     }
   }
 
   function drawGarland(t, cosA, sinA) {
+    const gap = trunkGap();
     const winding = !intro.done;
     const progress = winding ? clamp((intro.time - INTRO.lightsStart) / INTRO.lightsDuration, 0, 1) : 1;
     if (progress <= 0) return;
@@ -1711,6 +1725,7 @@
       const z = p.x * sinA + p.z * cosA;
       const q = project(x, p.y, z);
       if (!q) continue;
+      if (gap && q.y > gap.y && Math.abs(q.x - gap.x) < gap.half) continue;
 
       const nrx = p.nx * cosA - p.nz * sinA;
       const nrz = p.nx * sinA + p.nz * cosA;
@@ -1811,8 +1826,13 @@
   }
 
   function drawLights(t, cosA, sinA) {
+    const gap = trunkGap();
     for (let i = 0; i < scene.lights.length; i++) {
       const p = scene.lights[i];
+      if (p.y < TREE.bough) {
+        p.screen = null;
+        continue;
+      }
       const age = intro.done ? 8 : intro.time - p.introAt;
       if (!intro.done && age < 0) {
         p.screen = null;
@@ -1824,6 +1844,10 @@
       const z = p.x * sinA + p.z * cosA;
       const q = project(x, p.y, z);
       if (!q) {
+        p.screen = null;
+        continue;
+      }
+      if (gap && q.y > gap.y && Math.abs(q.x - gap.x) < gap.half) {
         p.screen = null;
         continue;
       }
@@ -2256,7 +2280,7 @@
     const sinA = Math.sin(state.angle);
     drawTrunk(cosA, sinA);
     drawFoliage(t, cosA, sinA);
-    drawTrunkFront(cosA, sinA);
+    drawTrunkGap();
     drawWrappingRibbons(t);
     drawGarland(t, cosA, sinA);
     drawLights(t, cosA, sinA);
