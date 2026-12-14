@@ -1403,17 +1403,6 @@
     };
   }
 
-  function trunkGap() {
-    const center = project(0, TREE.bough, 0);
-    const edge = project(0.34, TREE.bough, 0);
-    if (!center || !edge) return null;
-    return {
-      x: center.x,
-      y: center.y,
-      half: Math.abs(edge.x - center.x) + view.cellW
-    };
-  }
-
   function writeCell(col, row, glyph, colorIndex, depth) {
     if (col < 0 || col >= view.cols || row < 0 || row >= view.rows) return;
     const idx = row * view.cols + col;
@@ -1556,8 +1545,6 @@
     const reveal = intro.done ? 1 : smoothstep(INTRO.treeStart, INTRO.treeEnd, intro.time);
     if (reveal <= 0.001) return;
 
-    const gap = trunkGap();
-
     for (let i = 0; i < scene.leaves.length; i++) {
       const p = scene.leaves[i];
       if (p.y < TREE.bough) continue;
@@ -1566,8 +1553,6 @@
       const q = project(x, p.y, z);
       if (!q || q.x < -12 || q.x > view.w + 12 || q.y < -12 || q.y > view.h + 12) continue;
 
-      /* Keep a clear, slightly tapered gap for the trunk below the boughs. */
-      if (gap && q.y > gap.y && Math.abs(q.x - gap.x) < gap.half) continue;
 
       const nrx = p.nx * cosA - p.nz * sinA;
       const nrz = p.nx * sinA + p.nz * cosA;
@@ -1710,7 +1695,6 @@
   }
 
   function drawGarland(t, cosA, sinA) {
-    const gap = trunkGap();
     const winding = !intro.done;
     const progress = winding ? clamp((intro.time - INTRO.lightsStart) / INTRO.lightsDuration, 0, 1) : 1;
     if (progress <= 0) return;
@@ -1727,7 +1711,6 @@
       const z = p.x * sinA + p.z * cosA;
       const q = project(x, p.y, z);
       if (!q) continue;
-      if (gap && q.y > gap.y && Math.abs(q.x - gap.x) < gap.half) continue;
 
       const nrx = p.nx * cosA - p.nz * sinA;
       const nrz = p.nx * sinA + p.nz * cosA;
@@ -1828,7 +1811,6 @@
   }
 
   function drawLights(t, cosA, sinA) {
-    const gap = trunkGap();
     for (let i = 0; i < scene.lights.length; i++) {
       const p = scene.lights[i];
       if (p.y < TREE.bough) {
@@ -1846,10 +1828,6 @@
       const z = p.x * sinA + p.z * cosA;
       const q = project(x, p.y, z);
       if (!q) {
-        p.screen = null;
-        continue;
-      }
-      if (gap && q.y > gap.y && Math.abs(q.x - gap.x) < gap.half) {
         p.screen = null;
         continue;
       }
