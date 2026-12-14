@@ -1008,6 +1008,7 @@
     ice: ["#10252b", "#183b45", "#265865", "#397b89", "#5ba3b0", "#92d4df", "#dcf8fb"],
     snow: ["#31474c", "#49636a", "#647f87", "#88a4ac", "#b1c7cd", "#e1f0f2"],
     trunk: ["#1b120c", "#2b1d13", "#402d1e", "#5b4028", "#775638"],
+    bark: ["#241208", "#3a1e0f", "#542a15", "#733b1e", "#96512a", "#bd6d3c", "#e39a5f"],
     floor: ["#0d241f", "#16352d", "#20483c", "#2e5e4e", "#437966", "#6b9c89"],
     sky: ["#162625", "#223733", "#354d44", "#526b5c"],
     light: ["#a77c30", "#e9c05c", "#fff3c8"]
@@ -1520,6 +1521,7 @@
 
     for (let i = 0; i < scene.leaves.length; i++) {
       const p = scene.leaves[i];
+      if (p.y < TREE.bottom - 0.075) continue;
       const x = p.x * cosA - p.z * sinA;
       const z = p.x * sinA + p.z * cosA;
       const q = project(x, p.y, z);
@@ -1641,6 +1643,54 @@
       const value = clamp(0.22 + diffuse * 0.58 + p.tone * 0.15, 0, 1);
       const glyph = value > 0.6 ? "#" : (value > 0.35 ? "|" : ":");
       writeScreen(q.x, q.y, glyph, paletteLevel("trunk", value * reveal), q.depth);
+    }
+  }
+
+  function drawTrunkFront() {
+    const reveal = intro.done ? 1 : smoothstep(INTRO.treeStart, INTRO.treeEnd, intro.time);
+    if (reveal <= 0.001) return;
+
+    const ground = TREE.bottom - 0.075;
+    const topWorld = TREE.bottom + 0.78;
+    const bottomPt = project(0, ground, 0);
+    const topPt = project(0, topWorld, 0);
+    if (!bottomPt || !topPt) return;
+
+    const topRow = Math.floor((topPt.y - view.cellH) / view.cellH);
+    const bottomRow = Math.floor((bottomPt.y + view.cellH) / view.cellH);
+    const span = Math.max(1, bottomPt.y - topPt.y);
+
+    for (let row = topRow; row <= bottomRow; row++) {
+      const cy = row * view.cellH + view.cellH / 2;
+      const t = clamp((cy - topPt.y) / span, 0, 1);
+      const worldY = topWorld - t * (topWorld - ground);
+      const center = project(0, worldY, 0);
+      const edge = project(0.30, worldY, 0);
+      if (!center || !edge) continue;
+
+      const taper = 0.68 + 0.32 * t;
+      const flare = 1 + 0.25 * smoothstep(0.84, 1, t);
+      const half = Math.abs(edge.x - center.x) * taper * flare;
+      if (half <= 0) continue;
+
+      const leftCol = Math.floor((center.x - half) / view.cellW);
+      const rightCol = Math.floor((center.x + half) / view.cellW);
+      const fade = smoothstep(0.04, 0.32, t);
+
+      for (let col = leftCol; col <= rightCol; col++) {
+        const px = col * view.cellW + view.cellW / 2;
+        const u = clamp((px - center.x) / half, -1, 1);
+        const noiseSeed = Math.sin(row * 12.9898 + col * 78.233) * 43758.5453;
+        const noise = noiseSeed - Math.floor(noiseSeed);
+
+        /* The top dithers into the lowest branches instead of ending flat. */
+        if (t < 0.32 && noise > fade) continue;
+
+        const cylinder = Math.max(0, 1 - Math.abs(u + 0.16) * 0.92);
+        const shade = clamp(0.20 + cylinder * 0.56 + (noise - 0.5) * 0.07 + 0.10 * (1 - t), 0, 1);
+        const glyph = shade > 0.56 ? "#" : (shade > 0.33 ? "|" : ":");
+        writeScreen(px, cy, glyph, paletteLevel("bark", shade * reveal), 0.001);
+      }
     }
   }
 
@@ -2206,6 +2256,7 @@
     const sinA = Math.sin(state.angle);
     drawTrunk(cosA, sinA);
     drawFoliage(t, cosA, sinA);
+    drawTrunkFront(cosA, sinA);
     drawWrappingRibbons(t);
     drawGarland(t, cosA, sinA);
     drawLights(t, cosA, sinA);
