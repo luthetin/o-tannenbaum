@@ -638,6 +638,15 @@
     letter-spacing: 0.06em;
   }
 
+  .letter-body.poem p {
+    margin: 0 0 22px;
+    font-size: clamp(14px, 1.3vw, 16px);
+    line-height: 2;
+    letter-spacing: 0.06em;
+  }
+
+  .letter-body.poem p:last-child { margin-bottom: 0; }
+
   .letter-body .letter-question {
     margin-top: 28px;
     color: #2f5a43;
@@ -670,6 +679,24 @@
 
   .letter-close:hover { color: #20362a; }
   .letter-close:focus-visible { outline: 1px solid #a9873e; outline-offset: 2px; }
+
+  .letter-close-bottom {
+    display: block;
+    margin: 26px auto 0;
+    padding: 0 0 4px;
+    border: 0;
+    border-bottom: 1px solid rgba(49, 67, 50, 0.35);
+    background: transparent;
+    color: rgba(49, 67, 50, 0.7);
+    font-family: var(--cn-serif);
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+  }
+
+  .letter-close-bottom:hover { color: #20362a; }
+  .letter-close-bottom:focus-visible { outline: 1px solid #a9873e; outline-offset: 4px; }
 
   @keyframes star-ring {
     0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(0.94); }
@@ -732,6 +759,7 @@
     .letter { width: 88vw; padding: 28px 24px 26px; }
     .letter h2 { margin-bottom: 22px; }
     .letter-body p { font-size: 15px; line-height: 2; }
+    .letter-body.poem p { margin-bottom: 20px; font-size: 14px; line-height: 1.95; }
     .letter-question { margin-top: 22px !important; }
     .letter-sign { margin-top: 24px; font-size: 14px; }
   }
@@ -819,12 +847,16 @@
     <button class="letter-close" id="letterClose" type="button" aria-label="合上信纸">×</button>
     <span class="letter-star" aria-hidden="true">✦</span>
     <p class="letter-kicker">MERRY CHRISTMAS</p>
-    <h2 id="letterTitle">见字如面</h2>
-    <div class="letter-body">
-      <p>圣诞快乐呀。</p>
-      <p>今年也辛苦啦，年底好好休息。</p>
+    <h2 id="letterTitle">见字如晤</h2>
+    <div class="letter-body poem">
+      <p>今晚的雪很轻，<br>像被谁剪碎的梦，<br>又撒成细细的白。<br>它不落在别处，<br>只落在你的窗沿，<br>替冬天把一声“晚安”，<br>放在比风还低的地方。</p>
+      <p>驯鹿从雾里经过，<br>铃铛响在很远的地方。<br>它回头看了一眼，<br>像在确认<br>那个睫毛上别着星星的人，<br>今晚有没有好好做梦。</p>
+      <p>我把想说的话<br>叠成一只小小的长袜，<br>挂在月亮旁边。<br>里面装着一杯热牛奶、<br>一块会脸红的姜饼，<br>和一小块<br>正在融化的春天。</p>
+      <p>愿十二月的风<br>待你像待新雪：<br>轻轻经过，<br>从不惊扰。<br>愿你的愿望<br>落到掌心时<br>不必握紧，<br>也已经拥有。</p>
+      <p>圣诞快乐。<br>愿今夜的钟声<br>替你敲开<br>每一扇温柔的窗；<br>愿你在梦里<br>收到一场<br>刚刚好的雪。</p>
     </div>
     <p class="letter-sign">—— 周新旭</p>
+    <button class="letter-close-bottom" id="letterCloseBottom" type="button">合上</button>
   </article>
 </div>
 
@@ -1995,6 +2027,8 @@
   const letterLayer = document.getElementById("letterLayer");
   const letterBackdrop = document.getElementById("letterBackdrop");
   const letterClose = document.getElementById("letterClose");
+  const letterCloseBottom = document.getElementById("letterCloseBottom");
+  const letterPanel = letterLayer.querySelector(".letter");
   let letterOpen = false;
 
   function syncPauseUI() {
@@ -2086,6 +2120,7 @@
     letterOpen = true;
     starButton.hidden = true;
     letterLayer.hidden = false;
+    letterPanel.scrollTop = 0;
     requestAnimationFrame(() => letterLayer.classList.add("is-open"));
     letterClose.focus({ preventScroll: true });
   }
@@ -2106,6 +2141,7 @@
 
   starButton.addEventListener("click", openLetter);
   letterClose.addEventListener("click", () => closeLetter(true));
+  letterCloseBottom.addEventListener("click", () => closeLetter(true));
   letterBackdrop.addEventListener("click", () => closeLetter(true));
 
   pauseButton.addEventListener("click", () => setPaused(!state.paused));
