@@ -1053,6 +1053,7 @@
     lights: [],
     ornaments: [],
     trunk: [],
+    trunkBase: [],
     ground: [],
     snow: [],
     sky: [],
@@ -1159,6 +1160,30 @@
         nx: Math.cos(a),
         nz: Math.sin(a),
         tone: rand()
+      });
+    }
+
+    /* A dense lower trunk. It is drawn before the boughs, so the leaves
+     * and the garland naturally cover its upper part. */
+    const trunkRand = mulberry32(0x7a11c0);
+    const trunkFloor = TREE.bottom - 0.24;
+    const trunkTop = TREE.bottom + 0.82;
+    for (let i = 0; i < 1400; i++) {
+      const t = trunkRand();
+      const y = trunkFloor + t * (trunkTop - trunkFloor);
+      const rr = 0.135 + 0.075 * Math.pow(1 - t, 1.6) + (trunkRand() - 0.5) * 0.016;
+      const a = trunkRand() * TAU;
+      const x = Math.cos(a) * rr;
+      const z = Math.sin(a) * rr;
+      const l = Math.hypot(x, z) || 1;
+      scene.trunkBase.push({
+        x,
+        y,
+        z,
+        nx: x / l,
+        nz: z / l,
+        tone: trunkRand(),
+        t
       });
     }
 
@@ -1664,46 +1689,23 @@
     }
   }
 
-  function drawTrunkGap() {
+  function drawTrunkBase(cosA, sinA) {
     const reveal = intro.done ? 1 : smoothstep(INTRO.treeStart, INTRO.treeEnd, intro.time);
     if (reveal <= 0.001) return;
 
-    const topWorld = TREE.bough;
-    const bottomWorld = TREE.bottom - 0.075;
-    const topPt = project(0, topWorld, 0);
-    const bottomPt = project(0, bottomWorld, 0);
-    if (!topPt || !bottomPt) return;
+    for (let i = 0; i < scene.trunkBase.length; i++) {
+      const p = scene.trunkBase[i];
+      const x = p.x * cosA - p.z * sinA;
+      const z = p.x * sinA + p.z * cosA;
+      const q = project(x, p.y, z);
+      if (!q) continue;
 
-    const topRow = Math.floor(topPt.y / view.cellH) + 1;
-    const bottomRow = Math.floor(bottomPt.y / view.cellH) + 1;
-    const span = Math.max(1, bottomPt.y - topPt.y);
-
-    for (let row = topRow; row <= bottomRow; row++) {
-      const cy = row * view.cellH + view.cellH / 2;
-      const t = clamp((cy - topPt.y) / span, 0, 1);
-      const worldY = topWorld - t * (topWorld - bottomWorld);
-      const center = project(0, worldY, 0);
-      const edge = project(0.19, worldY, 0);
-      if (!center || !edge) continue;
-
-      const taper = 0.72 + 0.28 * t;
-      const flare = 1 + 0.25 * smoothstep(0.84, 1, t);
-      const half = Math.abs(edge.x - center.x) * taper * flare;
-      if (half <= 0) continue;
-
-      const leftCol = Math.floor((center.x - half) / view.cellW);
-      const rightCol = Math.floor((center.x + half) / view.cellW);
-
-      for (let col = leftCol; col <= rightCol; col++) {
-        const px = col * view.cellW + view.cellW / 2;
-        const u = clamp((px - center.x) / half, -1, 1);
-        const noiseSeed = Math.sin(row * 12.9898 + col * 78.233) * 43758.5453;
-        const noise = noiseSeed - Math.floor(noiseSeed);
-        const cylinder = Math.max(0, 1 - Math.abs(u + 0.16) * 0.92);
-        const shade = clamp(0.22 + cylinder * 0.56 + (noise - 0.5) * 0.07 + 0.10 * (1 - t), 0, 1);
-        const glyph = shade > 0.58 ? "#" : (shade > 0.34 ? "|" : ":");
-        writeScreen(px, cy, glyph, paletteLevel("bark", shade * reveal), 0.001);
-      }
+      const nrx = p.nx * cosA - p.nz * sinA;
+      const nrz = p.nx * sinA + p.nz * cosA;
+      const diffuse = Math.max(0, nrx * LIGHT.x + nrz * LIGHT.z);
+      const value = clamp(0.28 + diffuse * 0.56 + p.tone * 0.16, 0, 1);
+      const glyph = value > 0.60 ? "#" : (value > 0.34 ? "|" : ":");
+      writeScreen(q.x, q.y, glyph, paletteLevel("bark", value * reveal), q.depth);
     }
   }
 
@@ -2279,8 +2281,8 @@
     const cosA = Math.cos(state.angle);
     const sinA = Math.sin(state.angle);
     drawTrunk(cosA, sinA);
+    drawTrunkBase(cosA, sinA);
     drawFoliage(t, cosA, sinA);
-    drawTrunkGap();
     drawWrappingRibbons(t);
     drawGarland(t, cosA, sinA);
     drawLights(t, cosA, sinA);
