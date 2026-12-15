@@ -879,7 +879,7 @@
   </article>
 </div>
 
-<audio id="bgm" loop preload="auto" aria-hidden="true" src="bgm.mp3"></audio>
+<audio id="bgm" loop preload="none" aria-hidden="true" data-src="bgm.mp3"></audio>
 
 <noscript><div class="noscript">这棵圣诞树需要 JavaScript 才能点亮。<br>请启用 JavaScript 后重新打开。</div></noscript>
 
@@ -2495,10 +2495,17 @@
     music.fadeRaf = requestAnimationFrame(step);
   }
 
+  function loadMusicSource() {
+    if (!bgm || bgm.getAttribute("src")) return;
+    bgm.src = bgm.getAttribute("data-src") || "bgm.mp3";
+    bgm.load();
+  }
+
   function startMusic(isAutomatic = false) {
     if (!bgm || music.on) return;
     music.on = true;
     syncMusicUI();
+    loadMusicSource();
     bgm.volume = 0;
 
     const failed = () => {
