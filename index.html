@@ -2903,27 +2903,34 @@
    *  Boot
    * ------------------------------------------------------------------ */
 
-  createScene();
+  function boot() {
+    createScene();
 
-  document.body.classList.toggle("intro-active", intro.active);
-  introStatus.setAttribute("aria-hidden", intro.active ? "false" : "true");
-  if (intro.active) setIntroPhase(0);
+    document.body.classList.toggle("intro-active", intro.active);
+    introStatus.setAttribute("aria-hidden", intro.active ? "false" : "true");
+    if (intro.active) setIntroPhase(0);
 
-  syncPauseUI();
-  syncMusicUI();
-  resize();
+    syncPauseUI();
+    syncMusicUI();
+    resize();
 
-  if (state.paused) {
-    render(state.time);
-    state.dirty = false;
-  } else {
-    state.lastFrame = performance.now();
-    requestAnimationFrame(loop);
+    if (state.paused) {
+      render(state.time);
+      state.dirty = false;
+    } else {
+      state.lastFrame = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    // The render loop services resize and pause-button redraws even when the
+    // scene begins as a still frame.
+    if (state.paused) requestAnimationFrame(loop);
   }
 
-  // The render loop services resize and pause-button redraws even when the
-  // scene begins as a still frame.
-  if (state.paused) requestAnimationFrame(loop);
+  // Let the page background and HUD paint before building the 3D scene.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(boot);
+  });
 })();
 </script>
 </body>
