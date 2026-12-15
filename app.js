@@ -1611,7 +1611,7 @@
 
   function loadMusicSource() {
     if (!bgm || bgm.getAttribute("src")) return;
-    bgm.src = bgm.getAttribute("data-src") || "bgm.mp3";
+    bgm.src = "bgm-64.mp3";
     bgm.load();
   }
 
