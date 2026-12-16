@@ -1596,7 +1596,7 @@
     const from = bgm.volume;
     const started = performance.now();
     const step = (now) => {
-      const u = clamp((now - started) / duration, 0, 1);
+      const u = Math.min(1, (now - started) / duration);
       bgm.volume = from + (target - from) * u;
       if (u < 1) {
         music.fadeRaf = requestAnimationFrame(step);
