@@ -696,9 +696,42 @@
   .letter-close:hover { color: #20362a; }
   .letter-close:focus-visible { outline: 1px solid #a9873e; outline-offset: 2px; }
 
+  .letter-continue {
+    display: block;
+    margin: 28px auto 0;
+    padding: 9px 17px;
+    border: 1px solid rgba(145, 113, 56, 0.42);
+    border-radius: 2px;
+    background: rgba(255, 252, 241, 0.36);
+    color: #5e4924;
+    font-family: var(--cn-serif);
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    cursor: pointer;
+    transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .letter-continue span {
+    display: inline-block;
+    margin-left: 5px;
+    color: #a9873e;
+    font-size: 11px;
+    transform: translateY(-1px);
+  }
+
+  .letter-continue:hover {
+    color: #2d3c2b;
+    border-color: rgba(145, 113, 56, 0.75);
+    background: rgba(255, 252, 241, 0.65);
+  }
+
+  .letter-continue:disabled { opacity: 0.45; cursor: default; }
+  .letter-continue:focus-visible { outline: 1px solid #a9873e; outline-offset: 4px; }
+
   .letter-close-bottom {
     display: block;
-    margin: 26px auto 0;
+    margin: 17px auto 0;
     padding: 0 0 4px;
     border: 0;
     border-bottom: 1px solid rgba(49, 67, 50, 0.35);
@@ -814,7 +847,7 @@
     .meta-row, .masthead h1, .dek, .hints, .actions { opacity: 1; transform: none; }
   }
 </style>
-<link rel="preload" href="app.js?v=3" as="script">
+<link rel="preload" href="app.js?v=4" as="script">
 </head>
 <body class="intro-active">
 <canvas id="stage" role="img" aria-label="一棵会发光的圣诞树，三条绿色丝带盘旋后，树上亮起彩灯和星星，周围飘着雪。点击彩灯会下起大雪、划过流星，或让圣诞老人的雪橇飞过。"></canvas>
@@ -881,6 +914,7 @@
       <p>圣诞快乐。<br>愿今夜的钟声<br>替你敲开<br>每一扇温柔的窗；<br>愿你在梦里<br>收到一场<br>刚刚好的雪。</p>
     </div>
     <p class="letter-sign">—— 周新旭</p>
+    <button class="letter-continue" id="letterContinue" type="button">再看一场雪 <span aria-hidden="true">✦</span></button>
     <button class="letter-close-bottom" id="letterCloseBottom" type="button">合上</button>
   </article>
 </div>
@@ -889,6 +923,52 @@
 
 <noscript><div class="noscript">这棵圣诞树需要 JavaScript 才能点亮。<br>请启用 JavaScript 后重新打开。</div></noscript>
 
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
+<script>
+(() => {
+  const layer = document.getElementById("letterLayer");
+  const trigger = document.getElementById("letterContinue");
+  if (!layer || !trigger) return;
+
+  let nightPromise = null;
+
+  function loadNight() {
+    if (window.NightJourney) return Promise.resolve();
+    if (nightPromise) return nightPromise;
+    nightPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "night.js?v=2";
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        nightPromise = null;
+        reject(new Error("night scene failed to load"));
+      };
+      document.body.appendChild(script);
+    });
+    return nightPromise;
+  }
+
+  // Fetch the extra chapter only once the letter is opened, so the first
+  // paint of the card stays light.
+  new MutationObserver(() => {
+    if (!layer.hidden) loadNight().catch(() => {});
+  }).observe(layer, { attributes: true, attributeFilter: ["hidden", "class"] });
+
+  trigger.addEventListener("click", () => {
+    if (trigger.disabled) return;
+    trigger.disabled = true;
+    loadNight().then(() => {
+      document.getElementById("letterCloseBottom").click();
+      window.setTimeout(() => {
+        if (window.NightJourney) window.NightJourney.open();
+        trigger.disabled = false;
+      }, 370);
+    }).catch(() => {
+      trigger.disabled = false;
+    });
+  });
+})();
+</script>
 </body>
 </html>
